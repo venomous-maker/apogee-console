@@ -11,10 +11,10 @@
 // -n/--no-interaction, --ansi/--no-ansi, -V/--version, --env=NAME.
 // Built in: list, help, completion (a bash script), _complete (what it calls).
 import "std"
-import "apogee-container"
-import "apogee-events"
-import "apogee-support"
-import "grav-cache"
+import { Container } from "apogee-container"
+import { Events } from "apogee-events"
+import { Text } from "apogee-support"
+import { CacheLock, CacheRepository } from "grav-cache"
 import "signature.grav"
 import "output.grav"
 import "command.grav"
@@ -93,7 +93,7 @@ namespace apogee {
         fn discover() -> int {
             let n = 0;
             for (cls in ClassInfo.all(reflect(ConsoleCommand))) {
-                if (!cls.canCreate() && cls.constructors().size() == 0) { continue; }
+                if (!cls.canCreate() && cls.constructors().isEmpty()) { continue; }
                 if (cls.name == nameof(ClosureCommand)) { continue; }
                 self.addClass(cls);
                 n += 1;
@@ -181,7 +181,7 @@ namespace apogee {
                 else { rest.push(t); }
             }
             if (showVersion) { out.writeln(self.name + " <info>" + self.version + "</>"); return 0; }
-            if (rest.size() == 0) { rest.push(help ? "help" : "list"); help = false; }
+            if (rest.isEmpty()) { rest.push(help ? "help" : "list"); help = false; }
             let name = rest[0];
             let entry = self.find(name);
             if (entry == null) { return self.unknown(name, out); }
@@ -237,7 +237,7 @@ namespace apogee {
                 if (Str.levenshtein(n, name) <= 3 || Str.contains(n, name)) { close.push(n); }
             }
             Sort.sort(close);
-            out.errorBlock("Command \"" + name + "\" is not defined." + (close.size() > 0 ? " Did you mean " + (close.size() == 1 ? "\"" + close[0] + "\"" : "one of these") + "?" : ""));
+            out.errorBlock("Command \"" + name + "\" is not defined." + (!close.isEmpty() ? " Did you mean " + (close.size() == 1 ? "\"" + close[0] + "\"" : "one of these") + "?" : ""));
             if (close.size() > 1) { for (s in close) { out.writeln("    " + s); } }
             return 1;
         }
@@ -307,14 +307,14 @@ namespace apogee {
             out.writeln("  " + e.spec.synopsis());
             for (a in e.aliases) { out.writeln("  " + a); }
             out.newLine();
-            if (e.spec.arguments.size() > 0) {
+            if (!e.spec.arguments.isEmpty()) {
                 out.writeln("<comment>Arguments:</>");
                 for (a in e.spec.arguments) {
                     out.writeln("  <info>" + Text.padRight(a.name, 22) + "</> " + a.description + (a.hasFallback ? " <comment>[default: \"" + a.fallback + "\"]</>" : ""));
                 }
                 out.newLine();
             }
-            if (e.spec.options.size() > 0) {
+            if (!e.spec.options.isEmpty()) {
                 out.writeln("<comment>Options:</>");
                 for (o in e.spec.options) {
                     let names = (o.shortcut == "" ? "    " : "-" + o.shortcut + ", ") + "--" + o.name + (o.takesValue ? "=" + Str.upper(o.name) : "") + (o.isArray ? " (multiple)" : "");
@@ -330,7 +330,7 @@ namespace apogee {
         fn complete(words: Array<string>) -> Array<string> {
             let out = new Array<string>();
             if (words.size() <= 1) {
-                let prefix = words.size() == 0 ? "" : words[0];
+                let prefix = words.isEmpty() ? "" : words[0];
                 for (e in self.all()) { if (!e.isHidden() && Str.startsWith(e.name, prefix)) { out.push(e.name); } }
                 return out;
             }

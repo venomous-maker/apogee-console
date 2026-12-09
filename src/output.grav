@@ -7,7 +7,7 @@
 // info/warn/error blocks). BufferedOutput keeps everything for tests.
 // ConsoleInput answers questions: the terminal, or a list of answers.
 import "std"
-import "apogee-support"
+import { Number, Text } from "apogee-support"
 
 namespace apogee {
 
@@ -80,7 +80,7 @@ namespace apogee {
                     let tag = close > i ? text[i + 1..close] : "";
                     let codes = close > i ? ConsoleOutput.codes(tag) : "!";
                     if (tag == "/" || (Str.startsWith(tag, "/") && ConsoleOutput.codes(tag[1..]) != "!")) {
-                        if (stack.size() > 0) { stack.pop(); }
+                        if (!stack.isEmpty()) { stack.pop(); }
                         if (self.ansi) { sb.append("\e[0m"); for (s in stack) { sb.append(s); } }
                         i = close + 1;
                         continue;
@@ -96,7 +96,7 @@ namespace apogee {
                 sb.appendChar(c);
                 i += 1;
             }
-            if (self.ansi && stack.size() > 0) { sb.append("\e[0m"); }
+            if (self.ansi && !stack.isEmpty()) { sb.append("\e[0m"); }
             return sb.toString();
         }
         // The ANSI codes of a tag, "!" when it is not one.
@@ -292,7 +292,7 @@ namespace apogee {
         private answers: Array<string>
         public asked: Array<string>
         constructor(answers: Array<string>) { self.answers = answers; self.asked = new Array<string>(); }
-        fn readLine(prompt: string) -> string { self.asked.push(prompt); return self.answers.size() > 0 ? self.answers.removeAt(0) : ""; }
+        fn readLine(prompt: string) -> string { self.asked.push(prompt); return !self.answers.isEmpty() ? self.answers.removeAt(0) : ""; }
         fn readSecret(prompt: string) -> string { return self.readLine(prompt); }
         fn interactive() -> bool { return true; }
     }
