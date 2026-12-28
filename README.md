@@ -25,12 +25,12 @@ class SendMail extends ConsoleCommand {
     }
 }
 
-fn main() {
+fn main(args: Array<string>) -> int {
     let console = new ConsoleKernel(container)
     console.discover()                                  // every ConsoleCommand in the program
     console.command("inspire", fn(c: ClosureCommand) -> int { c.comment("Simplicity is the ultimate sophistication."); return 0 })
         .describe("Display an inspiring quote")
-    Process.exit(console.run(Process.args()))
+    return console.run(args)
 }
 ```
 
@@ -86,6 +86,7 @@ let name = self.ask("Name?", "ada")
 let pw = self.secret("Password?")                     // not shown as it is typed
 let sure = self.confirm("Continue?", false)
 let role = self.choice("Role?", ["admin", "editor", "viewer"], 2)    // by number or text
+let env = self.choice("Where?", "staging", "production")             // written out, without a default
 let lang = self.anticipate("Language?", ["grav", "go", "rust"])     // "gr" -> "grav"
 ```
 
@@ -93,7 +94,7 @@ With `-n` (`--no-interaction`), every question takes its default.
 
 ## Running and finding commands
 
-- **Running:** `console.run(Process.args())` gives the exit code. `handle()`
+- **Running:** `console.run(args)`, with the arguments of `main`, gives the exit code. `handle()`
   can return an `int`, a `bool` (true becomes 0), or nothing (0). An exception
   becomes an error block and exit code 1.
 - **Lookup:** a command is found by its exact name, an alias, or an
@@ -118,7 +119,7 @@ With `-n` (`--no-interaction`), every question takes its default.
 ```typescript
 assertEq(console.call("mail:send 7 --force"), 0)
 assertEq(console.output(), "Sent.\n")
-console.call("make:wizard", ["Ada", "s3cret", "1"])    // the answers, in order
+console.call("make:wizard", "Ada", "s3cret", "1")      // the answers, in order (or an array)
 ```
 
 ## Tests
