@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.3.0 (2026-12-29)
+
 - Needs grav 1.24.0 or later (variadic methods).
 - `choice("Where?", "staging", "production")`, `output.bulletList("a", "b")` and
   `console.call("make:wizard", "Ada", "1")`: the items written out, beside the
