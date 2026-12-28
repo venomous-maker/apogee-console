@@ -6,6 +6,15 @@ compiler versions it builds with.
 
 ## Unreleased
 
+- Needs grav 1.24.0 or later (variadic methods).
+- `choice("Where?", "staging", "production")`, `output.bulletList("a", "b")` and
+  `console.call("make:wizard", "Ada", "1")`: the items written out, beside the
+  forms that take an `Array`. An array spreads too: `choice(question, ...names)`.
+- **Fixed: a `CommandStarting` listener that threw kept an isolated command's
+  lock** for a day, and its exception ended the program. The lock is released, and
+  the exception is an error block and exit code 1, as one from `handle()` is.
+- The examples use `fn main(args: Array<string>) -> int`.
+
 ## 0.2.5 (2026-12-09)
 
 - Needs grav 1.15.0 or later: with 1.14, the standard library's `Pool` and
