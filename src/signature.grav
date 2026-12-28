@@ -15,6 +15,9 @@ import "std"
 
 namespace apogee {
 
+    // (a variadic parameter is only lent: its values in an array to keep)
+    fn listOfText(...items: string) -> Array<string> { let out = new Array<string>(); out.reserve(items.length); for (x in items) { out.push(x); } return out; }
+
     class ArgumentSpec {
         public name: string
         public optional: bool = false

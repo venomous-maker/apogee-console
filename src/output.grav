@@ -178,6 +178,7 @@ namespace apogee {
             if (error != "") { self.error("  " + error); }
             return ok;
         }
+        fn bulletList(...items: string) { self.bulletList(listOfText(...items)); }
         fn bulletList(items: Array<string>) { for (it in items) { self.writeln("  <fg=gray>⇂</> " + it); } }
         // Style tags taken out (for measuring).
         fn stripped(text: string) -> string { let a = self.ansi; self.ansi = false; let s = self.format(text); self.ansi = a; return s; }

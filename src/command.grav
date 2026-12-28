@@ -122,6 +122,8 @@ namespace apogee {
             }
             throw new ConsoleUsageException("no valid answer to \"" + question + "\"");
         }
+        // The same with the choices written out, and no default: choice("Role?", "admin", "editor").
+        fn choice(question: string, ...choices: string) -> string { return self.choice(question, listOfText(...choices)); }
         // A free answer, with `suggestions` completing a prefix ("ad" -> "admin" when only one starts so).
         fn anticipate(question: string, suggestions: Array<string>, fallback: string = "") -> string {
             let a = self.ask(question, fallback);

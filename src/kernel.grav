@@ -5,7 +5,7 @@
 //   let console = new ConsoleKernel(container)
 //   console.add::<SendMail>()                      // or console.discover(): every ConsoleCommand subclass
 //   console.command("inspire", fn(c: ClosureCommand) -> int { c.info("Simplicity is the ultimate sophistication."); return 0 })
-//   Process.exit(console.run(Process.args()))
+//   return console.run(args)                       // in fn main(args: Array<string>) -> int
 //
 // Global options, anywhere on the line: -h/--help, -q/--quiet, -v/-vv/-vvv,
 // -n/--no-interaction, --ansi/--no-ansi, -V/--version, --env=NAME.
@@ -149,13 +149,15 @@ namespace apogee {
         }
 
         // ── running ────────────────────────────────────────────────────────────
-        // Runs a command line (Process.args()); the exit code.
+        // Runs a command line (main's args, or Process.args()); the exit code.
         fn run(argv: Array<string>) -> int { return self.runWith(argv, ConsoleOutput.standard(), new TerminalInput()); }
         // Runs a command line, keeping its output for output(); the exit code.
         fn call(commandLine: string, answers: Array<string> = new Array<string>()) -> int {
             self.last = new BufferedOutput();
             return self.runWith(ConsoleKernel.split(commandLine), self.last, new ScriptedInput(answers));
         }
+        // The same, the answers written out: call("make:wizard", "Ada", "s3cret").
+        fn call(commandLine: string, ...answers: string) -> int { return self.call(commandLine, listOfText(...answers)); }
         // What the last call() printed.
         fn output() -> string { return self.last == null ? "" : self.last.text(); }
 
@@ -206,10 +208,10 @@ namespace apogee {
                 lock = self.cache.lock("command:" + entry.name, 86400);
                 if (!lock.get()) { out.warn("The " + entry.name + " command is already running."); return 0; }
             }
-            if (self.events != null) { self.events.dispatch(new CommandStarting(entry.name, tokens)); }
             let sw = new Stopwatch();
             let code = 0;
             try {
+                if (self.events != null) { self.events.dispatch(new CommandStarting(entry.name, tokens)); }
                 let r = entry.instance != null ? (cmd as ClosureCommand).handle() as any : self.container.call(cmd, "handle");
                 if (r is int) { code = r as int; } else if (r is long) { code = (r as long) as int; } else if (r is bool) { code = (r as bool) ? 0 : 1; }
             } catch (e: ConsoleUsageException) {
