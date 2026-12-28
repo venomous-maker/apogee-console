@@ -109,6 +109,39 @@ test "errors: unknown and ambiguous commands, bad input, exceptions" {
     assertEq(Str.contains(k.output(), "ERROR  StateError: it broke"), true)
 }
 
+class Pick extends ConsoleCommand {
+    constructor() {}
+    fn signature() -> string { return "pick" }
+    fn handle() {
+        let where = self.choice("Where?", "staging", "production")
+        self.output.bulletList("on " + where, "done")
+    }
+}
+
+test "choices, answers and bullets written out" {
+    let k = console()
+    k.add::<Pick>()
+    assertEq(k.call("pick", "1"), 0)
+    assert(Str.contains(k.output(), "[0] staging") && Str.contains(k.output(), "on production"), k.output())
+    assertEq(k.call("pick", "nowhere", "still not", "staging"), 0)
+    assert(Str.contains(k.output(), "on staging") && Str.contains(k.output(), "done"), k.output())
+    assertEq(k.call("pick", ["production"]), 0)                 // (an array, as before)
+}
+
+test "an isolated command's lock is released when a CommandStarting listener throws" {
+    let k = console()
+    k.cache = new CacheRepository(new MemoryCacheStore())
+    k.events = new Events(k.container)
+    k.add::<Solo>()
+    let angry = new AtomicBool(true)
+    k.events.listen::<CommandStarting>(fn(e: CommandStarting) { if (angry.get()) { throw new StateError("not now") } })
+    assertEq(k.call("solo"), 1)
+    assert(Str.contains(k.output(), "not now"), k.output())
+    angry.set(false)
+    assertEq(k.call("solo"), 0)
+    assert(!Str.contains(k.output(), "already running"), k.output())
+}
+
 test "list, help, version, completion" {
     let k = console()
     k.call("list")
